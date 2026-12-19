@@ -1,0 +1,784 @@
+@import "tailwindcss";
+@import "../design/tokens.css";
+
+/* Dark mode follows the `dark` class next-themes puts on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Shared design tokens (src/design/tokens.css, copied from Sourcely) as Tailwind colours. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-bright: var(--accent-bright);
+  --color-accent-soft: var(--accent-soft);
+  --color-btn: var(--btn-bg);
+  --color-btn-text: var(--btn-text);
+  --font-sans: var(--font-geist-sans), Inter, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --shadow-soft: var(--shadow);
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+/* Site-only colours for glows and background fields (derived from the teal accent). */
+:root {
+  --glow: rgb(20 184 166 / 0.16);
+  --field-a: rgb(20 184 166 / 0.22);
+  --field-b: rgb(56 189 248 / 0.16);
+  --band: rgb(20 184 166 / 0.05);
+  --grid-line: rgb(24 24 27 / 0.1);
+}
+.dark {
+  --glow: rgb(45 212 191 / 0.14);
+  --field-a: rgb(45 212 191 / 0.2);
+  --field-b: rgb(56 189 248 / 0.14);
+  --band: rgb(45 212 191 / 0.04);
+  --grid-line: rgb(255 255 255 / 0.14);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    overflow-x: clip;
+    scroll-behavior: smooth;
+    scroll-padding-top: 80px;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    background: var(--bg) radial-gradient(var(--dot) 1px, transparent 1px) 0 0 / 22px 22px;
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  body,
+  body * {
+    transition-property: background-color, border-color, color, fill, stroke;
+    transition-duration: 0.25s;
+    transition-timing-function: ease;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent-bright);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--accent-soft);
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 1180px;
+    margin-inline: auto;
+    padding-inline: max(18px, min(32px, 5vw));
+    position: relative;
+  }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .tag {
+    display: inline-flex;
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+  .tag-accent {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  /* Cards: lift, tilt towards the pointer and glow where it is (vars set by SpotlightCard). */
+  .card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0px));
+    transition:
+      transform 0.25s var(--ease-out-soft),
+      background-color 0.25s,
+      border-color 0.25s;
+  }
+  .card-live:hover {
+    --ty: -4px;
+    background-image: radial-gradient(
+      320px circle at var(--x, 50%) var(--y, 50%),
+      var(--glow),
+      transparent 65%
+    );
+    border-color: color-mix(in srgb, var(--accent-bright) 40%, var(--border));
+  }
+  .arrow {
+    display: inline-block;
+    transition: transform 0.2s var(--ease-out-soft);
+  }
+  .group:hover .arrow,
+  a:hover > .arrow {
+    transform: translateX(4px);
+  }
+  /* Icons redraw their strokes on hover. */
+  .group:hover .draw :is(path, rect, circle, line, polyline) {
+    stroke-dasharray: 80;
+    animation: draw 1s ease both;
+  }
+
+  /* Background fields: big soft gradients that drift. No blur filters (they stall phones). */
+  .field {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .field-a {
+    background: radial-gradient(circle, var(--field-a), transparent 65%);
+    animation: drift-a 18s ease-in-out infinite alternate;
+  }
+  .field-b {
+    background: radial-gradient(circle, var(--field-b), transparent 65%);
+    animation: drift-b 22s ease-in-out infinite alternate;
+  }
+  .grid-lines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.55;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 70% 60% at 60% 40%, #000 10%, transparent 75%);
+  }
+  .pointer-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(480px circle at var(--mx, 70%) var(--my, 30%), var(--glow), transparent 70%);
+  }
+  .band {
+    position: relative;
+    overflow-x: clip; /* its glow must not widen the page on phones */
+    background: linear-gradient(180deg, transparent, var(--band) 14%, var(--band) 86%, transparent);
+  }
+
+  /* Entrances run in CSS, so content shows even without JavaScript. */
+  .rise {
+    animation: rise 0.7s var(--ease-out-soft) both;
+  }
+  /* Headline words start faint, not invisible, so the headline counts as painted at once
+     (it is the page's largest element: Largest Contentful Paint). */
+  .word {
+    display: inline-block;
+    animation: word-in 0.7s var(--ease-out-soft) both;
+  }
+  .float {
+    animation: float 6s ease-in-out infinite;
+  }
+  .live-dot {
+    position: relative;
+    border-radius: 50%;
+    background: var(--accent-bright);
+  }
+  .live-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--accent-bright);
+    animation: ping 2s ease-out infinite;
+  }
+
+  /* Rolling words: four phrases, the first repeated so the loop is seamless. */
+  .roll {
+    display: inline-block;
+    height: 1.5em;
+    overflow: hidden;
+    vertical-align: bottom;
+  }
+  .roll > span {
+    display: block;
+    white-space: nowrap;
+    height: 1.5em;
+    color: var(--accent);
+    font-weight: 600;
+    animation: roll 12s cubic-bezier(0.7, 0, 0.3, 1) infinite;
+  }
+
+  /* Hero console: four panels take turns (16 s loop); a highlight slides along the tabs. */
+  .cycle-panel {
+    position: absolute;
+    inset: 0;
+    animation: panel 16s var(--ease-out-soft) infinite backwards;
+  }
+  .cycle-panel ~ .cycle-panel {
+    opacity: 0;
+  }
+  .cycle-pop {
+    animation: pop 16s var(--ease-out-soft) infinite backwards;
+  }
+  .cycle-tab {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc((100% - 8px) / 4);
+    border-radius: 9px;
+    background: var(--surface);
+    box-shadow:
+      var(--shadow),
+      inset 0 0 0 1px color-mix(in oklab, var(--accent-bright) 45%, transparent);
+    animation: tab-move 16s cubic-bezier(0.7, 0, 0.3, 1) infinite;
+  }
+
+  /* Hero scene parts: document lines and a scanning light. */
+  .doc-line {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--surface-2);
+  }
+  .scan {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 44px;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      transparent,
+      var(--accent-soft) 70%,
+      var(--accent-bright) 98%,
+      transparent
+    );
+    animation: scan 3s ease-in-out infinite alternate;
+  }
+  .flow-line {
+    stroke-dasharray: 6 8;
+  }
+  /* Dotted rings that turn slowly (HTML, so the turning stays on the graphics card). */
+  .orbit {
+    position: absolute;
+    left: 50%;
+    top: 47.6%;
+    border-radius: 50%;
+    border: 1.2px dashed var(--border);
+    translate: -50% -50%;
+    animation: spin 40s linear infinite;
+  }
+  .orbit > i {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--accent-bright);
+  }
+  .orbit-slow {
+    animation-duration: 60s;
+    animation-direction: reverse;
+  }
+
+  /* Sourcely preview: the highlight glides over the page while its field lights up. */
+  .glide {
+    position: absolute;
+    top: 14px;
+    left: 10px;
+    width: calc(50% - 16px);
+    height: 22px;
+    border: 1.5px solid var(--accent-bright);
+    background: var(--accent-soft);
+    border-radius: 6px;
+    animation: glide 6s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+  }
+  .glide-row {
+    position: relative;
+    height: 26px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 8px;
+    font-size: 11.5px;
+    color: var(--text);
+  }
+  .glide-row::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1.5px var(--accent-bright);
+    opacity: 0;
+    animation: active 6s infinite both;
+    animation-delay: inherit;
+  }
+  .glide-row > * {
+    position: relative;
+  }
+  .building {
+    height: 4px;
+    border-radius: 4px;
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+  .building > span {
+    display: block;
+    height: 100%;
+    width: 40%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, transparent, var(--accent-bright), transparent);
+    animation: shimmer 2.4s ease-in-out infinite;
+  }
+
+  /* How I work: a dot travels the track; each step lights up as it passes. */
+  .track {
+    position: absolute;
+    left: 12.5%;
+    right: 12.5%;
+    top: 22px;
+    height: 2px;
+    background: var(--border);
+  }
+  .track > span {
+    position: absolute;
+    inset: 0;
+    animation: travel 8s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+  }
+  .track > span::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: -5px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent-bright);
+    box-shadow: 0 0 0 6px var(--accent-soft);
+  }
+  .step {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    font-weight: 600;
+    color: var(--accent);
+  }
+  /* The glow ring of a step or pipeline stage, faded in and out on the graphics card. */
+  .step::after,
+  .pipe-step::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    border: 2px solid var(--accent-bright);
+    box-shadow: 0 0 0 6px var(--accent-soft);
+    opacity: 0;
+    animation: step-on 8s infinite both;
+    animation-delay: inherit;
+    pointer-events: none;
+  }
+
+  /* Tool strip: two rows in opposite directions, faded at the edges, paused on hover. */
+  .marquee {
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+  .marquee > div {
+    display: flex;
+    gap: 12px;
+    width: max-content;
+    animation: slide 45s linear infinite;
+  }
+  .marquee.reverse > div {
+    animation: slide-back 50s linear infinite;
+  }
+  .marquee:hover > div {
+    animation-play-state: paused;
+  }
+
+  /* About: a thin line joins the timeline dots. */
+  .timeline > li::before {
+    content: "";
+    position: absolute;
+    left: 5.5px;
+    top: 20px;
+    bottom: 0;
+    width: 1px;
+    background: var(--border);
+  }
+  .timeline > li:last-child::before {
+    display: none;
+  }
+
+  /* About photo: a slow, slight zoom under the mouse (never covers the face). */
+  .photo {
+    transition: transform 0.8s var(--ease-out-soft);
+  }
+  @media (hover: hover) {
+    .group\/photo:hover .photo {
+      transform: scale(1.04);
+    }
+  }
+
+  /* A turning teal border (photo, contact card): a conic gradient rotating behind the content. */
+  .spin-border {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 3px;
+    border-radius: 25px;
+  }
+  .spin-border::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 200%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    z-index: -1;
+    /* Fade to a see-through teal (not plain transparent, which is see-through black). */
+    --ring-clear: color-mix(in oklab, var(--accent-bright) 0%, transparent);
+    background: conic-gradient(
+      var(--accent-bright),
+      var(--ring-clear) 30%,
+      var(--ring-clear) 60%,
+      var(--accent-bright)
+    );
+    animation: spin 8s linear infinite;
+  }
+
+  /* Case study pipeline: steps light up in turn, light runs along the links. */
+  .pipe-step {
+    position: relative;
+  }
+  .pipe-link {
+    position: relative;
+    overflow: hidden;
+    background: var(--border);
+  }
+  .pipe-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, var(--accent-bright) 50%, transparent);
+    transform: translateX(-100%);
+    animation: pass 2.4s linear infinite;
+  }
+
+  /* Reading progress under the header, where scroll-driven animations exist. */
+  .progress {
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    height: 2px;
+    width: 100%;
+    background: var(--accent-bright);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  @supports (animation-timeline: scroll()) {
+    .progress {
+      animation: grow linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  .nav-link {
+    position: relative;
+  }
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--accent-bright);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s var(--ease-out-soft);
+  }
+  .nav-link:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes word-in {
+  from {
+    opacity: 0.15;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@keyframes ping {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+@keyframes drift-a {
+  to {
+    transform: translate(120px, 60px) scale(1.15);
+  }
+}
+@keyframes drift-b {
+  from {
+    transform: scale(1.1);
+  }
+  to {
+    transform: translate(-100px, -40px) scale(0.95);
+  }
+}
+@keyframes panel {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  3%,
+  22% {
+    opacity: 1;
+    transform: none;
+  }
+  25%,
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  3%,
+  21% {
+    opacity: 1;
+    transform: none;
+  }
+  24%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes tab-move {
+  0%,
+  22% {
+    transform: translateX(0);
+  }
+  25%,
+  47% {
+    transform: translateX(100%);
+  }
+  50%,
+  72% {
+    transform: translateX(200%);
+  }
+  75%,
+  97% {
+    transform: translateX(300%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+@keyframes roll {
+  0%,
+  20% {
+    transform: translateY(0);
+  }
+  25%,
+  45% {
+    transform: translateY(-100%);
+  }
+  50%,
+  70% {
+    transform: translateY(-200%);
+  }
+  75%,
+  95% {
+    transform: translateY(-300%);
+  }
+  100% {
+    transform: translateY(-400%);
+  }
+}
+@keyframes scan {
+  from {
+    transform: translateY(-20px);
+  }
+  to {
+    transform: translateY(120px);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 80;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes glide {
+  0%,
+  26% {
+    transform: translateY(0);
+  }
+  33%,
+  59% {
+    transform: translateY(38px);
+  }
+  66%,
+  92% {
+    transform: translateY(76px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+@keyframes active {
+  0%,
+  30% {
+    opacity: 1;
+  }
+  34%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+@keyframes travel {
+  0% {
+    transform: translateX(0%);
+  }
+  25% {
+    transform: translateX(33.3%);
+  }
+  50% {
+    transform: translateX(66.6%);
+  }
+  75%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+@keyframes step-on {
+  0%,
+  20% {
+    opacity: 1;
+  }
+  25%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes slide-back {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes pass {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes grow {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Theme switch: a circle grows from the toggle button (View Transitions, where supported). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: theme-reveal 0.55s var(--ease-out-soft);
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--reveal-x, 100%) var(--reveal-y, 0%));
+  }
+  to {
+    clip-path: circle(150% at var(--reveal-x, 100%) var(--reveal-y, 0%));
+  }
+}
+
+/* Motion off: everything still shows, nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+  }
+  .card,
+  .photo {
+    transform: none !important;
+  }
+}
