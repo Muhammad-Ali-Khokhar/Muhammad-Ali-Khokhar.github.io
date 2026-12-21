@@ -66,11 +66,7 @@ export function Work() {
     <div className="band mt-16 py-12">
       <div aria-hidden="true" className="field field-b top-[10%] -right-32 size-[520px] opacity-60" />
       <section id="work" className="wrap">
-        <SectionHeading
-          eyebrow="Selected work"
-          title="Problems I've solved"
-          intro="Client names stay private. What I built, and what changed for them, is below."
-        />
+        <SectionHeading eyebrow="Selected work" title="Problems I've solved" />
         <div className="flex flex-col gap-12">
           {WORK_GROUPS.map(({ group, title, text }) => (
             <div key={group}>
@@ -301,24 +297,7 @@ export function About() {
             </div>
             <div className="flex flex-col gap-1 border-t border-border px-4 py-3.5">
               <p className="font-semibold">{PROFILE.name}</p>
-              <p className="text-sm text-muted">
-                {PROFILE.role} · {PROFILE.location}
-              </p>
-              <div className="mt-1.5 flex flex-wrap gap-2">
-                {ABOUT.pins.map((pin) => (
-                  <span
-                    key={pin.text}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-1 text-xs font-medium text-accent"
-                  >
-                    {pin.live ? (
-                      <span className="live-dot size-1.5" aria-hidden="true" />
-                    ) : (
-                      <BookOpen className="size-3" aria-hidden="true" />
-                    )}
-                    {pin.text}
-                  </span>
-                ))}
-              </div>
+              <p className="text-sm text-muted">{PROFILE.role}</p>
             </div>
           </div>
         </div>
@@ -353,11 +332,17 @@ export function About() {
           ))}
         </ol>
 
-        <div className="mb-6 flex flex-wrap gap-2">
-          {ABOUT.badges.map((badge) => (
-            <Tag key={badge}>{badge}</Tag>
+        <h3 className="mb-3 font-semibold">Certifications</h3>
+        <div className="mb-5 flex flex-wrap gap-2">
+          {ABOUT.certifications.map((item) => (
+            <Tag key={item}>{item}</Tag>
           ))}
         </div>
+        <h3 className="mb-2 font-semibold">Publication</h3>
+        <p className="mb-6 flex gap-2 text-[15px] leading-relaxed text-muted">
+          <BookOpen className="mt-1 size-4 flex-none text-accent" aria-hidden="true" />
+          <span>{ABOUT.publication}</span>
+        </p>
         <div className="flex flex-wrap gap-3">
           {CONTACT.cv ? (
             <ButtonLink href={withBase(CONTACT.cv)} size="md" download>

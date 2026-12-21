@@ -17,7 +17,7 @@ export function Hero() {
         <div className="flex flex-col gap-6">
           <span className="rise inline-flex items-center gap-2 self-start rounded-full border border-border bg-surface px-3.5 py-1.5 text-[13px] text-muted">
             <span className="live-dot size-2" />
-            Available for projects · {PROFILE.location}
+            Available for projects
           </span>
           <h1 className="text-[clamp(40px,5.4vw,64px)] leading-[1.04] font-semibold tracking-[-0.035em] text-balance">
             {words.map((word, i) => (

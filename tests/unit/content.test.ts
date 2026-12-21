@@ -14,6 +14,10 @@ describe("site content", () => {
       expect(study.facts).toHaveLength(4);
       expect(study.results).toHaveLength(3);
       expect(study.built.length).toBeGreaterThanOrEqual(3);
+      expect(study.plain.length).toBeGreaterThan(80);
+      expect(study.flow.length).toBeGreaterThanOrEqual(5);
+      for (const step of study.flow) expect(step.title && step.text).toBeTruthy();
+      expect(new Set(study.flow.map((step) => step.title)).size).toBe(study.flow.length);
       expect(study.flowResult).toBeGreaterThanOrEqual(0);
       expect(study.flowResult).toBeLessThan(study.flow.length);
       expect(study.stack.length).toBeGreaterThan(0);

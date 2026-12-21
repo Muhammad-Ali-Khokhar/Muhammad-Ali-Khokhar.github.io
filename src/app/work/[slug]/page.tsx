@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Fragment } from "react";
+import type { CSSProperties } from "react";
 
 import { IconTile } from "@/components/icons";
 import { SpotlightCard } from "@/components/spotlight-card";
@@ -94,6 +94,16 @@ export default async function CaseStudyPage({ params }: Params) {
           ))}
         </dl>
 
+        <section
+          aria-labelledby="plain"
+          className="rounded-[18px] border border-border bg-accent-soft/40 p-6"
+        >
+          <h2 id="plain" className="mb-2 text-lg font-semibold">
+            In plain words
+          </h2>
+          <p className="text-[17px] leading-[1.7]">{study.plain}</p>
+        </section>
+
         <section aria-labelledby="problem">
           <h2 id="problem" className="mb-3 text-[26px] font-semibold tracking-[-0.02em]">
             The problem
@@ -105,25 +115,33 @@ export default async function CaseStudyPage({ params }: Params) {
           <h2 id="built" className="mb-4 text-[26px] font-semibold tracking-[-0.02em]">
             What I built
           </h2>
-          <ol aria-label="How it works" className="mb-6 flex items-stretch gap-0 max-md:flex-col">
+          <ol
+            aria-label="How it works"
+            className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+            style={{ "--flow-cycle": `${study.flow.length * 2}s` } as CSSProperties}
+          >
             {study.flow.map((step, i) => (
-              <Fragment key={step}>
-                {i > 0 ? (
-                  <li
-                    aria-hidden="true"
-                    className="pipe-link flex-none self-center max-md:h-5 max-md:w-0.5 md:h-0.5 md:w-8"
-                  />
-                ) : null}
-                <li
-                  className={cn(
-                    "pipe-step flex flex-1 items-center justify-center rounded-xl border border-border bg-surface px-3.5 py-3 text-center text-sm",
-                    i === study.flowResult && "border-transparent bg-accent-soft font-medium text-accent",
-                  )}
-                  style={{ animationDelay: `${i * 2}s` }}
+              <li
+                key={step.title}
+                className={cn(
+                  "flow-step flex gap-3 rounded-xl border border-border bg-surface p-4",
+                  i === study.flowResult && "border-transparent bg-accent-soft",
+                )}
+                style={{ animationDelay: `${i * 2}s` }}
+              >
+                <span
+                  aria-hidden="true"
+                  className="flex size-7 flex-none items-center justify-center rounded-full border border-border bg-bg font-mono text-xs font-semibold text-accent"
                 >
-                  {step}
-                </li>
-              </Fragment>
+                  {i + 1}
+                </span>
+                <span className="flex flex-col gap-0.5">
+                  <span className={cn("text-[15px] font-semibold", i === study.flowResult && "text-accent")}>
+                    {step.title}
+                  </span>
+                  <span className="text-sm leading-relaxed text-muted">{step.text}</span>
+                </span>
+              </li>
             ))}
           </ol>
           <ul className="flex list-disc flex-col gap-2 pl-5 text-[17px] leading-[1.7] text-muted marker:text-accent-bright">

@@ -463,8 +463,22 @@
   }
 
   /* Case study pipeline: steps light up in turn, light runs along the links. */
-  .pipe-step {
+  .pipe-step,
+  .flow-step {
     position: relative;
+  }
+  /* Case-study steps light up in turn; the cycle length follows the number of steps. */
+  .flow-step::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    border: 2px solid var(--accent-bright);
+    box-shadow: 0 0 0 6px var(--accent-soft);
+    opacity: 0;
+    animation: flow-on var(--flow-cycle, 12s) infinite both;
+    animation-delay: inherit;
+    pointer-events: none;
   }
   .pipe-link {
     position: relative;
@@ -721,6 +735,16 @@
     opacity: 1;
   }
   25%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes flow-on {
+  0%,
+  10% {
+    opacity: 1;
+  }
+  14%,
   100% {
     opacity: 0;
   }
