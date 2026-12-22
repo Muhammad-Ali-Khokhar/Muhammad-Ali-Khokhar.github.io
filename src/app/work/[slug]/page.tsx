@@ -6,7 +6,7 @@ import type { CSSProperties } from "react";
 import { IconTile } from "@/components/icons";
 import { SpotlightCard } from "@/components/spotlight-card";
 import { ButtonLink, Tag } from "@/components/ui";
-import { CASE_STUDIES, CONTACT, DEMOS, OG_IMAGE } from "@/content/site";
+import { CASE_STUDIES, CONTACT, DEMOS, caseStudyOgImage } from "@/content/site";
 import { cn } from "@/lib/cn";
 import { caseStudyHref, findCaseStudy, nextCaseStudies, whatsappUrl } from "@/lib/links";
 
@@ -26,7 +26,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title: study.outcome,
     description: study.lead,
     alternates: { canonical: caseStudyHref(study.slug) },
-    openGraph: { type: "article", title: study.outcome, description: study.lead, images: [OG_IMAGE] },
+    openGraph: {
+      type: "article",
+      title: study.outcome,
+      description: study.lead,
+      images: [caseStudyOgImage(study.slug, study.outcome)],
+    },
+    twitter: { card: "summary_large_image", images: [caseStudyOgImage(study.slug, study.outcome).url] },
   };
 }
 

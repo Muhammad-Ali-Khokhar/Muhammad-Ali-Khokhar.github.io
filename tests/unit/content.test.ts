@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { CASE_STUDIES, CONTACT, DEMOS, NAV, STATS } from "@/content/site";
+import { CASE_STUDIES, CONTACT, DEMOS, NAV, STATS, caseStudyOgImage } from "@/content/site";
 
 describe("site content", () => {
   it("gives every case study a unique, URL-safe slug", () => {
@@ -42,5 +42,11 @@ describe("site content", () => {
 
   it("only counts up numbers", () => {
     for (const stat of STATS) if ("value" in stat) expect(Number.isFinite(stat.value)).toBe(true);
+  });
+
+  it("gives each case study its own share image", () => {
+    const urls = CASE_STUDIES.map((s) => caseStudyOgImage(s.slug, s.outcome).url);
+    expect(new Set(urls).size).toBe(urls.length);
+    for (const url of urls) expect(url).toMatch(/\/og\/[a-z0-9-]+\.png$/);
   });
 });

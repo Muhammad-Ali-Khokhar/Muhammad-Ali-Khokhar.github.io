@@ -31,6 +31,11 @@ export const OG_IMAGE = {
   alt: `${PROFILE.name} · ${PROFILE.role}`,
 };
 
+/** Per-case-study share image (src/app/og/[file]/route.tsx). */
+export function caseStudyOgImage(slug: string, alt: string) {
+  return { ...OG_IMAGE, url: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/og/${slug}.png`, alt };
+}
+
 export const CONTACT: Contact = {
   email: "mali.sm.khokhar@gmail.com",
   whatsapp: "923217989537",

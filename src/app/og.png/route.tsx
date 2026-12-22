@@ -38,7 +38,7 @@ export function GET() {
         >
           {PROFILE.initials}
         </div>
-        <div style={{ fontSize: 26, color: "#57534e" }}>Lahore · open to remote work</div>
+        <div style={{ fontSize: 26, color: "#57534e" }}>Available for projects</div>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
